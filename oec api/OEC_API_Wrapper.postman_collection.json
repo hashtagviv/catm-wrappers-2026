@@ -1,0 +1,249 @@
+{
+  "info": {
+    "_postman_id": "a39b46ef-2db6-4d2a-b9df-299965d6a42f",
+    "name": "OEC API Wrapper",
+    "description": "Postman collection that mirrors the OEC wrapper added to DataSource.py. Set the collection variable api_key before sending requests. The Python wrapper handles on-disk caching; Postman does not.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "api_key",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "cube",
+      "value": "trade_i_baci_a_22",
+      "type": "string"
+    },
+    {
+      "key": "level",
+      "value": "Exporter Country",
+      "type": "string"
+    },
+    {
+      "key": "drilldowns",
+      "value": "HS4,Exporter Country,Importer Country,Year",
+      "type": "string"
+    },
+    {
+      "key": "measures",
+      "value": "Trade Value",
+      "type": "string"
+    },
+    {
+      "key": "include",
+      "value": "Exporter Country:euesp;Year:2024",
+      "type": "string"
+    },
+    {
+      "key": "limit_offset",
+      "value": "5,0",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Cube Metadata",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Matches metadataUrlOEC(parameters). Fetches cube schema and annotations for the current cube.",
+        "url": {
+          "raw": "https://api-v2.oec.world/tesseract/cubes/{{cube}}?token={{api_key}}",
+          "protocol": "https",
+          "host": [
+            "api-v2",
+            "oec",
+            "world"
+          ],
+          "path": [
+            "tesseract",
+            "cubes",
+            "{{cube}}"
+          ],
+          "query": [
+            {
+              "key": "token",
+              "value": "{{api_key}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Cube metadata includes annotations', function () {",
+              "    pm.expect(json).to.have.property('annotations');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Level Members",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Helpful lookup request for valid member keys before filling include/exclude filters in the main trade-data request.",
+        "url": {
+          "raw": "https://api-v2.oec.world/tesseract/members?cube={{cube}}&level={{level}}&token={{api_key}}",
+          "protocol": "https",
+          "host": [
+            "api-v2",
+            "oec",
+            "world"
+          ],
+          "path": [
+            "tesseract",
+            "members"
+          ],
+          "query": [
+            {
+              "key": "cube",
+              "value": "{{cube}}"
+            },
+            {
+              "key": "level",
+              "value": "{{level}}"
+            },
+            {
+              "key": "token",
+              "value": "{{api_key}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Members array exists', function () {",
+              "    pm.expect(json).to.have.property('members');",
+              "    pm.expect(json.members).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Trade Data (jsonrecords)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Matches dataUrlOEC(parameters). Query values are stored as collection variables so you can adjust cube, drilldowns, measures, include filters, and limit/offset without editing the raw URL.",
+        "url": {
+          "raw": "https://api-v2.oec.world/tesseract/data.jsonrecords?cube={{cube}}&drilldowns={{drilldowns}}&measures={{measures}}&include={{include}}&limit={{limit_offset}}&token={{api_key}}",
+          "protocol": "https",
+          "host": [
+            "api-v2",
+            "oec",
+            "world"
+          ],
+          "path": [
+            "tesseract",
+            "data.jsonrecords"
+          ],
+          "query": [
+            {
+              "key": "cube",
+              "value": "{{cube}}"
+            },
+            {
+              "key": "drilldowns",
+              "value": "{{drilldowns}}"
+            },
+            {
+              "key": "measures",
+              "value": "{{measures}}"
+            },
+            {
+              "key": "include",
+              "value": "{{include}}"
+            },
+            {
+              "key": "exclude",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "parents",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "filters",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "ranking",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "sort",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "top",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "time",
+              "value": "",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "{{limit_offset}}"
+            },
+            {
+              "key": "token",
+              "value": "{{api_key}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status code is 200', function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "const json = pm.response.json();",
+              "pm.test('Trade response has data array', function () {",
+              "    pm.expect(json).to.have.property('data');",
+              "    pm.expect(json.data).to.be.an('array');",
+              "});",
+              "pm.test('Trade response has columns list', function () {",
+              "    pm.expect(json).to.have.property('columns');",
+              "    pm.expect(json.columns).to.be.an('array');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

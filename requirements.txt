@@ -1,0 +1,4 @@
+pandas==3.0.3
+requests==2.34.2
+ipykernel==7.3.0
+nbconvert==7.17.1
